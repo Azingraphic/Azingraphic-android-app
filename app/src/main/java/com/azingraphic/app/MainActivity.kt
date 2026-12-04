@@ -240,12 +240,25 @@ class MainActivity : Activity() {
 
         // Keep navigation clear of Android's system navigation area.
         root.setOnApplyWindowInsetsListener { _, insets ->
-            val bottomInset = if (Build.VERSION.SDK_INT >= 30) {
-                insets.getInsets(WindowInsets.Type.systemBars()).bottom
+            val safeInsets = if (Build.VERSION.SDK_INT >= 30) {
+                insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
             } else {
-                insets.systemWindowInsetBottom
+                @Suppress("DEPRECATION")
+                android.graphics.Rect(
+                    insets.systemWindowInsetLeft,
+                    insets.systemWindowInsetTop,
+                    insets.systemWindowInsetRight,
+                    insets.systemWindowInsetBottom
+                )
             }
-            overlay.setPadding(dp(18), dp(12), dp(18), dp(8) + bottomInset)
+            // Keep content below the selfie camera/status icons and above system navigation.
+            overlay.setPadding(
+                dp(18) + safeInsets.left,
+                dp(12) + safeInsets.top,
+                dp(18) + safeInsets.right,
+                dp(8) + safeInsets.bottom
+            )
+            webContainer.setPadding(0, safeInsets.top, 0, safeInsets.bottom)
             insets
         }
         root.requestApplyInsets()
@@ -317,9 +330,9 @@ class MainActivity : Activity() {
     }
 
     private fun tileParams(first: Boolean): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(0, dp(108), 1f).apply {
+        LinearLayout.LayoutParams(0, dp(96), 1f).apply {
             if (first) rightMargin = dp(7) else leftMargin = dp(7)
-            bottomMargin = dp(10)
+            bottomMargin = dp(8)
         }
 
     private fun makeNavItem(icon: String, label: String, action: () -> Unit): View {
