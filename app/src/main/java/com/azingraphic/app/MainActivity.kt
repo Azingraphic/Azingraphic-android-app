@@ -228,7 +228,6 @@ class MainActivity : Activity() {
             val bottomInset = if (Build.VERSION.SDK_INT >= 30) {
                 insets.getInsets(WindowInsets.Type.systemBars()).bottom
             } else {
-                @Suppress("DEPRECATION")
                 insets.systemWindowInsetBottom
             }
             overlay.setPadding(dp(18), dp(12), dp(18), dp(8) + bottomInset)
