@@ -241,10 +241,11 @@ class MainActivity : Activity() {
         // Keep navigation clear of Android's system navigation area.
         root.setOnApplyWindowInsetsListener { _, insets ->
             val safeInsets = if (Build.VERSION.SDK_INT >= 30) {
-                insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                intArrayOf(bars.left, bars.top, bars.right, bars.bottom)
             } else {
                 @Suppress("DEPRECATION")
-                android.graphics.Rect(
+                intArrayOf(
                     insets.systemWindowInsetLeft,
                     insets.systemWindowInsetTop,
                     insets.systemWindowInsetRight,
@@ -253,12 +254,12 @@ class MainActivity : Activity() {
             }
             // Keep content below the selfie camera/status icons and above system navigation.
             overlay.setPadding(
-                dp(18) + safeInsets.left,
-                dp(12) + safeInsets.top,
-                dp(18) + safeInsets.right,
-                dp(8) + safeInsets.bottom
+                dp(18) + safeInsets[0],
+                dp(12) + safeInsets[1],
+                dp(18) + safeInsets[2],
+                dp(8) + safeInsets[3]
             )
-            webContainer.setPadding(0, safeInsets.top, 0, safeInsets.bottom)
+            webContainer.setPadding(0, safeInsets[1], 0, safeInsets[3])
             insets
         }
         root.requestApplyInsets()
