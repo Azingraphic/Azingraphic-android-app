@@ -21,6 +21,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -120,153 +121,76 @@ class MainActivity : Activity() {
     }
 
     private fun createHomeScreen(): View {
-        val shell = LinearLayout(this).apply {
+        val root = FrameLayout(this).apply {
+            layoutParams = ViewGroup.LayoutParams(-1, -1)
+            setBackgroundColor(Color.rgb(5, 10, 34))
+        }
+
+        // The supplied AzinGraphic artwork is downloaded by the Android build workflow
+        // into res/drawable-nodpi/azin_home.jpg, so it remains crisp and offline-ready.
+        val background = ImageView(this).apply {
+            setImageResource(R.drawable.azin_home)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            contentDescription = "AzinGraphic"
+            layoutParams = FrameLayout.LayoutParams(-1, -1)
+        }
+        root.addView(background)
+
+        val overlay = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackground(GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(7, 10, 31), Color.rgb(27, 17, 66), Color.rgb(8, 18, 45))
-            ))
+            setPadding(dp(18), dp(12), dp(18), dp(8))
+            layoutParams = FrameLayout.LayoutParams(-1, -1)
         }
 
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            overScrollMode = View.OVER_SCROLL_NEVER
-            layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
-            clipToPadding = false
-        }
-        val content = LinearLayout(this).apply {
+        // Keep the original AG logo and film artwork unobstructed.
+        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 1.05f))
+
+        val grid = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(22), dp(28), dp(22), dp(20))
+            setPadding(0, dp(4), 0, dp(4))
         }
-
-        val topLabel = TextView(this).apply {
-            text = "خوش آمدید به دنیای آذین گرافیک"
-            textSize = 12f
-            letterSpacing = 0.06f
-            setTextColor(Color.rgb(166, 184, 235))
-            gravity = Gravity.CENTER
-            setPadding(0, 0, 0, dp(18))
-        }
-        content.addView(topLabel)
-
-        val logo = TextView(this).apply {
-            text = "AG"
-            textSize = 36f
-            setTextColor(Color.WHITE)
-            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
-            gravity = Gravity.CENTER
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(126, 83, 255), Color.rgb(30, 190, 235))).apply {
-                cornerRadius = dp(28).toFloat()
-                setStroke(dp(1), Color.argb(150, 255, 255, 255))
-            }
-            elevation = dp(12).toFloat()
-            layoutParams = LinearLayout.LayoutParams(dp(88), dp(88)).apply { bottomMargin = dp(16) }
-        }
-        content.addView(logo)
-
-        val title = TextView(this).apply {
-            text = "AzinGraphic"
-            textSize = 30f
-            setTextColor(Color.WHITE)
-            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
-            gravity = Gravity.CENTER
-        }
-        content.addView(title)
-
-        val subtitle = TextView(this).apply {
-            text = "دنیای خلاقیت، بازی و طراحی"
-            textSize = 14f
-            setTextColor(Color.rgb(190, 198, 231))
-            gravity = Gravity.CENTER
-            setPadding(0, dp(7), 0, dp(22))
-        }
-        content.addView(subtitle)
-
-        val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(20), dp(18), dp(20), dp(18))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(72, 54, 157), Color.rgb(25, 107, 151))).apply {
-                cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), Color.argb(110, 161, 204, 255))
-            }
-            elevation = dp(5).toFloat()
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { openPage(homeUrl) }
-        }
-        val heroEyebrow = TextView(this).apply {
-            text = "خلاقیت را تجربه کن"
-            textSize = 11f
-            setTextColor(Color.rgb(203, 224, 255))
-        }
-        val heroTitle = TextView(this).apply {
-            text = "یک دنیا ایده،\nدر یک جا"
-            textSize = 22f
-            setTextColor(Color.WHITE)
-            typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            setPadding(0, dp(5), 0, dp(5))
-        }
-        val heroCaption = TextView(this).apply {
-            text = "بازی‌های تعاملی، طراحی و پروژه‌های خلاقانه آذین گرافیک"
-            textSize = 11f
-            setTextColor(Color.rgb(221, 229, 255))
-        }
-        hero.addView(heroEyebrow)
-        hero.addView(heroTitle)
-        hero.addView(heroCaption)
-        content.addView(hero, LinearLayout.LayoutParams(-1, dp(142)).apply { bottomMargin = dp(22) })
-
-        val section = TextView(this).apply {
-            text = "سریع به بخش موردنظرت برو"
-            textSize = 14f
-            setTextColor(Color.WHITE)
-            typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
-            setPadding(0, 0, dp(3), dp(12))
-        }
-        content.addView(section)
 
         val rowOne = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        rowOne.addView(makeMenuButton("🎮", "بازی‌های تعاملی", "بازی و سرگرمی", true) {
-            openPage("https://azingraphic.com/azin-graphic-interactive-games-showcase/")
-        }, tileParams(true))
-        rowOne.addView(makeMenuButton("✦", "نمونه‌کارها", "پروژه‌ها و آثار", false) {
-            openPage("https://azingraphic.com/portfolio/portfolio/")
-        }, tileParams(false))
-        content.addView(rowOne)
-
-        val rowTwo = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        rowTwo.addView(makeMenuButton("⌂", "وب‌سایت", "ورود به آذین گرافیک", false) {
+        rowOne.addView(makeMenuButton("⌂", "ورود به وب‌سایت", "دسترسی به آذین گرافیک", true) {
             openPage(homeUrl)
         }, tileParams(true))
-        rowTwo.addView(makeMenuButton("i", "درباره ما", "معرفی و خدمات", false) {
+        rowOne.addView(makeMenuButton("🎮", "بازی‌های تعاملی", "بازی و سرگرمی", false) {
+            openPage("https://azingraphic.com/azin-graphic-interactive-games-showcase/")
+        }, tileParams(false))
+        grid.addView(rowOne)
+
+        val rowTwo = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        rowTwo.addView(makeMenuButton("✦", "نمونه‌کارها", "پروژه‌ها و آثار", false) {
+            openPage("https://azingraphic.com/portfolio/portfolio/")
+        }, tileParams(true))
+        rowTwo.addView(makeMenuButton("i", "درباره آذین", "معرفی و خدمات", false) {
             openPage("https://azingraphic.com/about-us/")
         }, tileParams(false))
-        content.addView(rowTwo)
+        grid.addView(rowTwo)
+
+        overlay.addView(grid, LinearLayout.LayoutParams(-1, dp(258)))
+        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 0.28f))
 
         val footer = TextView(this).apply {
-            text = "© AzinGraphic 2026  •  تمامی حقوق محفوظ است"
-            textSize = 10f
-            setTextColor(Color.rgb(133, 148, 190))
+            text = "CREATE  •  PLAY  •  INSPIRE"
+            textSize = 9f
+            letterSpacing = 0.18f
+            setTextColor(Color.rgb(190, 207, 255))
             gravity = Gravity.CENTER
-            setPadding(0, dp(20), 0, dp(4))
+            setPadding(0, 0, 0, dp(8))
         }
-        content.addView(footer)
-        scroll.addView(content)
-        shell.addView(scroll)
+        overlay.addView(footer)
 
         val bottomBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(8), dp(9), dp(8), dp(9))
+            setPadding(dp(7), dp(7), dp(7), dp(7))
             background = GradientDrawable().apply {
-                setColor(Color.rgb(12, 17, 43))
-                setStroke(dp(1), Color.argb(90, 114, 129, 202))
+                setColor(Color.argb(205, 5, 13, 43))
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), Color.argb(150, 67, 164, 255))
             }
+            elevation = dp(8).toFloat()
         }
         bottomBar.addView(makeNavItem("⌂", "خانه") { showHome() })
         bottomBar.addView(makeNavItem("▣", "بازی‌ها") {
@@ -276,51 +200,52 @@ class MainActivity : Activity() {
             openPage("https://azingraphic.com/portfolio/portfolio/")
         })
         bottomBar.addView(makeNavItem("↗", "وب‌سایت") { openPage(homeUrl) })
-        shell.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(64)))
-        return shell
+        overlay.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(62)))
+
+        root.addView(overlay)
+        return root
     }
 
     private fun makeMenuButton(icon: String, title: String, caption: String, primary: Boolean, action: () -> Unit): View {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(10), dp(15), dp(10), dp(15))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                if (primary) intArrayOf(Color.rgb(75, 65, 157), Color.rgb(35, 93, 143))
-                else intArrayOf(Color.rgb(34, 39, 78), Color.rgb(24, 32, 65))).apply {
-                cornerRadius = dp(19).toFloat()
-                setStroke(dp(1), Color.argb(100, 145, 165, 235))
+            setPadding(dp(8), dp(12), dp(8), dp(12))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                if (primary) intArrayOf(Color.argb(225, 22, 43, 91), Color.argb(215, 8, 25, 64))
+                else intArrayOf(Color.argb(215, 11, 34, 76), Color.argb(205, 18, 24, 67))
+            ).apply {
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), if (primary) Color.rgb(255, 190, 57) else Color.argb(220, 65, 190, 255))
             }
             isClickable = true
             isFocusable = true
-            elevation = dp(3).toFloat()
+            elevation = dp(7).toFloat()
             setOnClickListener { action() }
         }
-        val iconView = TextView(this).apply {
+        box.addView(TextView(this).apply {
             text = icon
             textSize = 25f
-            setTextColor(Color.rgb(139, 222, 255))
+            setTextColor(if (primary) Color.rgb(255, 194, 66) else Color.rgb(112, 218, 255))
             gravity = Gravity.CENTER
             typeface = Typeface.DEFAULT_BOLD
-            setPadding(0, 0, 0, dp(7))
-        }
-        val heading = TextView(this).apply {
+            setPadding(0, 0, 0, dp(5))
+        })
+        box.addView(TextView(this).apply {
             text = title
-            textSize = 14f
+            textSize = 13f
             setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-        }
-        val detail = TextView(this).apply {
+        })
+        box.addView(TextView(this).apply {
             text = caption
-            textSize = 10f
-            setTextColor(Color.rgb(185, 198, 230))
+            textSize = 9f
+            setTextColor(Color.rgb(205, 218, 247))
             gravity = Gravity.CENTER
-            setPadding(0, dp(5), 0, 0)
-        }
-        box.addView(iconView)
-        box.addView(heading)
-        box.addView(detail)
+            setPadding(0, dp(4), 0, 0)
+        })
         return box
     }
 
