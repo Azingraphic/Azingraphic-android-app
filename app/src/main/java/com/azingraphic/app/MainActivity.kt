@@ -244,7 +244,7 @@ class MainActivity : Activity() {
             openPage(homeUrl)
         }, tileParams(true))
         rowTwo.addView(makeMenuButton("i", "درباره ما", "معرفی و خدمات", false) {
-            openPage(homeUrl)
+            openPage("https://azingraphic.com/about-us/")
         }, tileParams(false))
         content.addView(rowTwo)
 
