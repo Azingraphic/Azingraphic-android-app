@@ -14,13 +14,28 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Download AzinGraphic home artwork
+      - name: Download AzinGraphic artwork and official launcher logo
         run: |
-          mkdir -p app/src/main/res/drawable-nodpi
-          curl --fail --location --silent --show-error \
-            "https://azingraphic.com/wp-content/uploads/2026/12/azin-graphic-app-home.jpg" \
-            --output app/src/main/res/drawable-nodpi/azin_home.jpg
+          mkdir -p app/src/main/res/drawable-nodpi app/src/main/res/mipmap-mdpi app/src/main/res/mipmap-hdpi app/src/main/res/mipmap-xhdpi app/src/main/res/mipmap-xxhdpi app/src/main/res/mipmap-xxxhdpi app/src/main/res/mipmap-anydpi-v26 app/src/main/res/values
+          curl --fail --location --silent --show-error "https://azingraphic.com/wp-content/uploads/2026/12/azin-graphic-app-home.jpg" --output app/src/main/res/drawable-nodpi/azin_home.jpg
+          curl --fail --location --silent --show-error "https://azingraphic.com/wp-content/uploads/2026/12/azin-graphic-app-icon.jpg" --output /tmp/azin-logo.jpg
+          python -m pip install --quiet pillow
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          src = Image.open('/tmp/azin-logo.jpg').convert('RGBA')
+          # Legacy launcher icons: square artwork with the complete gold mark.
+          for density, size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
+              out = src.resize((size,size), Image.Resampling.LANCZOS)
+              out.save(f'app/src/main/res/mipmap-{density}/ic_launcher.png', optimize=True)
+          # Adaptive icon foreground: leave generous safe-zone padding for circular/squircle masks.
+          canvas = Image.new('RGBA',(432,432),(255,255,255,255))
+          mark = src.resize((310,310), Image.Resampling.LANCZOS)
+          canvas.alpha_composite(mark,((432-310)//2,(432-310)//2))
+          canvas.save('app/src/main/res/drawable-nodpi/azin_launcher_foreground.png', optimize=True)
+          PY
           test -s app/src/main/res/drawable-nodpi/azin_home.jpg
+          test -s app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -37,12 +52,12 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Build debug APK
+      - name: Build Android APK
         run: gradle assembleDebug
-      - name: Upload APK
+      - name: Upload installable Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: AzinGraphic-debug-apk
+          name: AzinGraphic-Android-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
