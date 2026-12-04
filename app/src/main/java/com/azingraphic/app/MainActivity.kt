@@ -128,13 +128,13 @@ class MainActivity : Activity() {
 
         // The supplied AzinGraphic artwork is downloaded by the Android build workflow
         // into res/drawable-nodpi/azin_home.jpg, so it remains crisp and offline-ready.
-        val background = ImageView(this).apply {
+        val backgroundImage = ImageView(this).apply {
             setImageResource(R.drawable.azin_home)
             scaleType = ImageView.ScaleType.CENTER_CROP
             contentDescription = "AzinGraphic"
             layoutParams = FrameLayout.LayoutParams(-1, -1)
         }
-        root.addView(background)
+        root.addView(backgroundImage)
 
         val overlay = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
