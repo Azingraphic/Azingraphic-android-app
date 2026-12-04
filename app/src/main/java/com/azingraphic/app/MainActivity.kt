@@ -113,6 +113,21 @@ class MainActivity : Activity() {
         }
         webContainer.addView(progress)
         webContainer.addView(webView)
+        val pageNav = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(10), dp(5), dp(10), dp(5))
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(7, 15, 42))
+                setStroke(dp(1), Color.rgb(205, 155, 55))
+            }
+        }
+        pageNav.addView(makePageNavButton("⌂  صفحه نخست") { showHome() },
+            LinearLayout.LayoutParams(0, dp(42), 1f).apply { rightMargin = dp(5) })
+        pageNav.addView(makePageNavButton("‹  بازگشت") {
+            if (webView.canGoBack()) webView.goBack() else showHome()
+        }, LinearLayout.LayoutParams(0, dp(42), 1f).apply { leftMargin = dp(5) })
+        webContainer.addView(pageNav, LinearLayout.LayoutParams(-1, dp(54)))
         root.addView(webContainer, FrameLayout.LayoutParams(-1, -1))
 
         homeScreen = createHomeScreen()
@@ -173,7 +188,7 @@ class MainActivity : Activity() {
         }, tileParams(false))
         grid.addView(rowTwo)
 
-        overlay.addView(grid, LinearLayout.LayoutParams(-1, dp(226)))
+        overlay.addView(grid, LinearLayout.LayoutParams(-1, dp(204)))
         overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 0.08f))
 
         val footer = TextView(this).apply {
@@ -235,6 +250,24 @@ class MainActivity : Activity() {
         }
         root.requestApplyInsets()
         return root    }
+
+
+    private fun makePageNavButton(label: String, action: () -> Unit): View =
+        TextView(this).apply {
+            text = label
+            textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.rgb(255, 211, 112))
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(16, 34, 72))
+                cornerRadius = dp(12).toFloat()
+                setStroke(dp(1), Color.rgb(190, 145, 55))
+            }
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { action() }
+        }
 
     private fun makeMenuButton(icon: String, title: String, caption: String, primary: Boolean, action: () -> Unit): View {
         val box = LinearLayout(this).apply {
