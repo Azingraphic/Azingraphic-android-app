@@ -9,9 +9,7 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.os.Build
-import android.view.MotionEvent
 import android.view.WindowInsets
-import android.view.animation.DecelerateInterpolator
 import android.os.Environment
 import android.view.Gravity
 import android.view.View
@@ -37,7 +35,6 @@ class MainActivity : Activity() {
     private lateinit var progress: ProgressBar
     private lateinit var webContainer: LinearLayout
     private lateinit var homeScreen: View
-    private lateinit var selectionFrame: View
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private val fileRequestCode = 4102
     private val homeUrl = "https://azingraphic.com/"
@@ -170,8 +167,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(5), 0, 0)
         })
-        overlay.addView(welcome, LinearLayout.LayoutParams(-1, dp(78)))
-        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 0.22f))
+        overlay.addView(welcome, LinearLayout.LayoutParams(-1, dp(68)))
 
         val grid = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -196,8 +192,8 @@ class MainActivity : Activity() {
         }, tileParams(false))
         grid.addView(rowTwo)
 
-        overlay.addView(grid, LinearLayout.LayoutParams(-1, dp(204)))
-        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 0.08f))
+        overlay.addView(grid, LinearLayout.LayoutParams(-1, dp(176)))
+        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 0.04f))
 
         val footer = TextView(this).apply {
             text = "CREATE  •  PLAY  •  INSPIRE"
@@ -212,20 +208,6 @@ class MainActivity : Activity() {
         overlay.addView(makeBottomNav(), LinearLayout.LayoutParams(-1, dp(66)))
 
         root.addView(overlay)
-
-        // Animated gold focus frame follows the control being touched.
-        selectionFrame = View(this).apply {
-            background = GradientDrawable().apply {
-                setColor(Color.TRANSPARENT)
-                setStroke(dp(3), Color.rgb(255, 195, 64))
-                cornerRadius = dp(20).toFloat()
-            }
-            visibility = View.GONE
-            isClickable = false
-            isFocusable = false
-            elevation = dp(24).toFloat()
-        }
-        root.addView(selectionFrame, FrameLayout.LayoutParams(dp(160), dp(80)))
 
         // Keep navigation clear of Android's system navigation area.
         root.setOnApplyWindowInsetsListener { _, insets ->
@@ -304,10 +286,6 @@ class MainActivity : Activity() {
             isFocusable = true
             elevation = dp(7).toFloat()
             setOnClickListener { action() }
-            setOnTouchListener { v, event ->
-                if (event.action == MotionEvent.ACTION_DOWN) animateFocusTo(v)
-                false
-            }
         }
         box.addView(TextView(this).apply {
             text = icon
@@ -335,9 +313,9 @@ class MainActivity : Activity() {
     }
 
     private fun tileParams(first: Boolean): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(0, dp(96), 1f).apply {
+        LinearLayout.LayoutParams(0, dp(82), 1f).apply {
             if (first) rightMargin = dp(7) else leftMargin = dp(7)
-            bottomMargin = dp(8)
+            bottomMargin = dp(6)
         }
 
     private fun makeNavItem(icon: String, label: String, action: () -> Unit): View {
@@ -348,10 +326,6 @@ class MainActivity : Activity() {
             isFocusable = true
             setPadding(dp(7), dp(2), dp(7), dp(2))
             setOnClickListener { action() }
-            setOnTouchListener { v, event ->
-                if (event.action == MotionEvent.ACTION_DOWN) animateFocusTo(v)
-                false
-            }
         }
         item.addView(TextView(this).apply {
             text = icon
@@ -370,37 +344,6 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun animateFocusTo(target: View) {
-        if (!::selectionFrame.isInitialized || target.width == 0 || target.height == 0) return
-        val targetLocation = IntArray(2)
-        val rootLocation = IntArray(2)
-        target.getLocationInWindow(targetLocation)
-        (selectionFrame.parent as? View)?.getLocationInWindow(rootLocation) ?: return
-        val baseWidth = dp(160).toFloat()
-        val baseHeight = dp(80).toFloat()
-        val targetWidth = target.width.toFloat() + dp(8)
-        val targetHeight = target.height.toFloat() + dp(8)
-        val x = targetLocation[0] - rootLocation[0] - dp(4).toFloat()
-        val y = targetLocation[1] - rootLocation[1] - dp(4).toFloat()
-        if (selectionFrame.visibility != View.VISIBLE) {
-            selectionFrame.x = x
-            selectionFrame.y = y
-            selectionFrame.scaleX = targetWidth / baseWidth
-            selectionFrame.scaleY = targetHeight / baseHeight
-            selectionFrame.alpha = 0.35f
-            selectionFrame.visibility = View.VISIBLE
-        }
-        selectionFrame.animate().cancel()
-        selectionFrame.animate()
-            .x(x)
-            .y(y)
-            .scaleX(targetWidth / baseWidth)
-            .scaleY(targetHeight / baseHeight)
-            .alpha(1f)
-            .setDuration(260)
-            .setInterpolator(DecelerateInterpolator())
-            .start()
-    }
     private fun openPage(url: String) {
         showWebsite()
         webView.loadUrl(url)
