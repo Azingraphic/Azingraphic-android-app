@@ -113,21 +113,7 @@ class MainActivity : Activity() {
         }
         webContainer.addView(progress)
         webContainer.addView(webView)
-        val pageNav = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(dp(10), dp(5), dp(10), dp(5))
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(7, 15, 42))
-                setStroke(dp(1), Color.rgb(205, 155, 55))
-            }
-        }
-        pageNav.addView(makePageNavButton("⌂  صفحه نخست") { showHome() },
-            LinearLayout.LayoutParams(0, dp(42), 1f).apply { rightMargin = dp(5) })
-        pageNav.addView(makePageNavButton("‹  بازگشت") {
-            if (webView.canGoBack()) webView.goBack() else showHome()
-        }, LinearLayout.LayoutParams(0, dp(42), 1f).apply { leftMargin = dp(5) })
-        webContainer.addView(pageNav, LinearLayout.LayoutParams(-1, dp(54)))
+        webContainer.addView(makeBottomNav(), LinearLayout.LayoutParams(-1, dp(66)))
         root.addView(webContainer, FrameLayout.LayoutParams(-1, -1))
 
         homeScreen = createHomeScreen()
@@ -162,8 +148,30 @@ class MainActivity : Activity() {
             layoutParams = FrameLayout.LayoutParams(-1, -1)
         }
 
-        // Keep the original AG logo and film artwork unobstructed.
-        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 0.48f))
+        // Welcome title sits clearly above the home shortcuts.
+        val welcome = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(8), dp(8), dp(12))
+        }
+        welcome.addView(TextView(this).apply {
+            text = "آذین گرافیک"
+            textSize = 27f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.rgb(255, 207, 105))
+            gravity = Gravity.CENTER
+            letterSpacing = 0.03f
+        })
+        welcome.addView(TextView(this).apply {
+            text = "خوش آمدید"
+            textSize = 16f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(5), 0, 0)
+        })
+        overlay.addView(welcome, LinearLayout.LayoutParams(-1, dp(78)))
+        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 0.22f))
 
         val grid = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -201,26 +209,7 @@ class MainActivity : Activity() {
         }
         overlay.addView(footer)
 
-        val bottomBar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(dp(7), dp(7), dp(7), dp(7))
-            background = GradientDrawable().apply {
-                setColor(Color.argb(205, 5, 13, 43))
-                cornerRadius = dp(20).toFloat()
-                setStroke(dp(1), Color.argb(150, 67, 164, 255))
-            }
-            elevation = dp(8).toFloat()
-        }
-        bottomBar.addView(makeNavItem("⌂", "خانه") { showHome() })
-        bottomBar.addView(makeNavItem("▣", "بازی‌ها") {
-            openPage("https://azingraphic.com/azin-graphic-interactive-games-showcase/")
-        })
-        bottomBar.addView(makeNavItem("✦", "نمونه‌کار") {
-            openPage("https://azingraphic.com/portfolio/portfolio/")
-        })
-        bottomBar.addView(makeNavItem("↗", "وب‌سایت") { openPage(homeUrl) })
-        overlay.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(58)))
+        overlay.addView(makeBottomNav(), LinearLayout.LayoutParams(-1, dp(66)))
 
         root.addView(overlay)
 
@@ -260,6 +249,26 @@ class MainActivity : Activity() {
         root.requestApplyInsets()
         return root    }
 
+
+    private fun makeBottomNav(): View {
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(4), dp(5), dp(4), dp(5))
+            background = GradientDrawable().apply {
+                setColor(Color.argb(230, 5, 13, 43))
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.rgb(205, 155, 55))
+            }
+            elevation = dp(8).toFloat()
+        }
+        bar.addView(makeNavItem("⌂", "خانه") { showHome() })
+        bar.addView(makeNavItem("↓", "دانلودها") { openPage("https://azingraphic.com/?s=" + Uri.encode("دانلود")) })
+        bar.addView(makeNavItem("▣", "محصولات") { openPage("https://azingraphic.com/?s=" + Uri.encode("محصولات")) })
+        bar.addView(makeNavItem("🎮", "بازی‌ها") { openPage("https://azingraphic.com/azin-graphic-interactive-games-showcase/") })
+        bar.addView(makeNavItem("✦", "تبلیغات") { openPage("https://azingraphic.com/?s=" + Uri.encode("تبلیغات")) })
+        return bar
+    }
 
     private fun makePageNavButton(label: String, action: () -> Unit): View =
         TextView(this).apply {
@@ -347,13 +356,13 @@ class MainActivity : Activity() {
         item.addView(TextView(this).apply {
             text = icon
             textSize = 20f
-            setTextColor(Color.rgb(115, 204, 255))
+            setTextColor(Color.rgb(255, 205, 105))
             gravity = Gravity.CENTER
         })
         item.addView(TextView(this).apply {
             text = label
-            textSize = 9f
-            setTextColor(Color.rgb(198, 207, 233))
+            textSize = 10f
+            setTextColor(Color.rgb(230, 233, 247))
             gravity = Gravity.CENTER
         })
         return item.apply {
