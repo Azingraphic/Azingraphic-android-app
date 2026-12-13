@@ -146,21 +146,8 @@ class MainActivity : Activity() {
             layoutParams = FrameLayout.LayoutParams(-1, -1)
         }
 
-        // Welcome title sits clearly above the home shortcuts.
-        val welcome = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(8), dp(8), dp(8), dp(12))
-        }
-        welcome.addView(TextView(this).apply {
-            text = "خوش آمدید"
-            textSize = 17f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            setPadding(0, dp(5), 0, 0)
-        })
-        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+        // Keep the shortcut cards in the lower half, clear of the artwork's central lettering.
+        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 1.8f))
 
         val grid = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -185,19 +172,18 @@ class MainActivity : Activity() {
         }, tileParams(false))
         grid.addView(rowTwo)
 
-        overlay.addView(grid, LinearLayout.LayoutParams(-1, dp(204)))
+        overlay.addView(grid, LinearLayout.LayoutParams(-1, dp(184)))
 
         overlay.addView(TextView(this).apply {
             text = "آذیــن گرافیــک"
-            textSize = 25f
+            textSize = 24f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.rgb(255, 207, 105))
             gravity = Gravity.CENTER
-            letterSpacing = 0.015f
-            setShadowLayer(dp(8).toFloat(), 0f, 0f, Color.rgb(210, 145, 35))
-        }, LinearLayout.LayoutParams(-1, dp(46)))
-        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
-        overlay.addView(welcome, LinearLayout.LayoutParams(-1, dp(54)))
+            letterSpacing = 0.02f
+            setShadowLayer(dp(7).toFloat(), 0f, 0f, Color.rgb(210, 145, 35))
+            setPadding(0, dp(3), 0, dp(3))
+        }, LinearLayout.LayoutParams(-1, dp(42)))
 
         val footer = TextView(this).apply {
             text = "CREATE  •  PLAY  •  INSPIRE"
@@ -277,23 +263,23 @@ class MainActivity : Activity() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(9), dp(8), dp(9), dp(8))
+            setPadding(dp(8), dp(6), dp(8), dp(6))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 if (primary) intArrayOf(Color.argb(225, 22, 43, 91), Color.argb(215, 8, 25, 64))
                 else intArrayOf(Color.argb(215, 11, 34, 76), Color.argb(205, 18, 24, 67))
             ).apply {
-                cornerRadius = dp(22).toFloat()
-                setStroke(dp(2), if (primary) Color.rgb(255, 198, 76) else Color.rgb(92, 190, 238))
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), if (primary) Color.rgb(255, 198, 76) else Color.rgb(92, 190, 238))
             }
             isClickable = true
             isFocusable = true
-            elevation = dp(10).toFloat()
+            elevation = dp(7).toFloat()
             setOnClickListener { action() }
         }
         box.addView(TextView(this).apply {
             text = icon
-            textSize = 26f
+            textSize = 23f
             setTextColor(if (primary) Color.rgb(255, 205, 95) else Color.rgb(125, 225, 255))
             gravity = Gravity.CENTER
             typeface = Typeface.DEFAULT_BOLD
@@ -301,14 +287,14 @@ class MainActivity : Activity() {
         })
         box.addView(TextView(this).apply {
             text = title
-            textSize = 14f
+            textSize = 13f
             setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
         })
         box.addView(TextView(this).apply {
             text = caption
-            textSize = 9f
+            textSize = 8.5f
             setTextColor(Color.rgb(218, 228, 250))
             gravity = Gravity.CENTER
             setPadding(0, dp(4), 0, 0)
@@ -317,7 +303,7 @@ class MainActivity : Activity() {
     }
 
     private fun tileParams(first: Boolean): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(0, dp(96), 1f).apply {
+        LinearLayout.LayoutParams(0, dp(86), 1f).apply {
             if (first) rightMargin = dp(7) else leftMargin = dp(7)
             bottomMargin = dp(6)
         }
