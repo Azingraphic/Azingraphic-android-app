@@ -153,23 +153,14 @@ class MainActivity : Activity() {
             setPadding(dp(8), dp(8), dp(8), dp(12))
         }
         welcome.addView(TextView(this).apply {
-            text = "آذین گرافیک"
-            textSize = 27f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.rgb(255, 207, 105))
-            gravity = Gravity.CENTER
-            letterSpacing = 0.03f
-        })
-        welcome.addView(TextView(this).apply {
             text = "خوش آمدید"
-            textSize = 16f
+            textSize = 17f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
             setPadding(0, dp(5), 0, 0)
         })
         overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
-        overlay.addView(welcome, LinearLayout.LayoutParams(-1, dp(68)))
 
         val grid = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -195,7 +186,18 @@ class MainActivity : Activity() {
         grid.addView(rowTwo)
 
         overlay.addView(grid, LinearLayout.LayoutParams(-1, dp(204)))
+
+        overlay.addView(TextView(this).apply {
+            text = "آذیــن گرافیــک"
+            textSize = 25f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.rgb(255, 207, 105))
+            gravity = Gravity.CENTER
+            letterSpacing = 0.015f
+            setShadowLayer(dp(8).toFloat(), 0f, 0f, Color.rgb(210, 145, 35))
+        }, LinearLayout.LayoutParams(-1, dp(46)))
         overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+        overlay.addView(welcome, LinearLayout.LayoutParams(-1, dp(54)))
 
         val footer = TextView(this).apply {
             text = "CREATE  •  PLAY  •  INSPIRE"
@@ -275,39 +277,39 @@ class MainActivity : Activity() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(8), dp(7), dp(8), dp(7))
+            setPadding(dp(9), dp(8), dp(9), dp(8))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 if (primary) intArrayOf(Color.argb(225, 22, 43, 91), Color.argb(215, 8, 25, 64))
                 else intArrayOf(Color.argb(215, 11, 34, 76), Color.argb(205, 18, 24, 67))
             ).apply {
-                cornerRadius = dp(20).toFloat()
-                setStroke(dp(1), if (primary) Color.rgb(255, 190, 57) else Color.argb(220, 65, 190, 255))
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(2), if (primary) Color.rgb(255, 198, 76) else Color.rgb(92, 190, 238))
             }
             isClickable = true
             isFocusable = true
-            elevation = dp(7).toFloat()
+            elevation = dp(10).toFloat()
             setOnClickListener { action() }
         }
         box.addView(TextView(this).apply {
             text = icon
-            textSize = 23f
-            setTextColor(if (primary) Color.rgb(255, 194, 66) else Color.rgb(112, 218, 255))
+            textSize = 26f
+            setTextColor(if (primary) Color.rgb(255, 205, 95) else Color.rgb(125, 225, 255))
             gravity = Gravity.CENTER
             typeface = Typeface.DEFAULT_BOLD
             setPadding(0, 0, 0, dp(5))
         })
         box.addView(TextView(this).apply {
             text = title
-            textSize = 13f
+            textSize = 14f
             setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
         })
         box.addView(TextView(this).apply {
             text = caption
-            textSize = 8f
-            setTextColor(Color.rgb(205, 218, 247))
+            textSize = 9f
+            setTextColor(Color.rgb(218, 228, 250))
             gravity = Gravity.CENTER
             setPadding(0, dp(4), 0, 0)
         })
