@@ -141,6 +141,7 @@ class MainActivity : Activity() {
 
         val overlay = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(18), dp(12), dp(18), dp(8))
             layoutParams = FrameLayout.LayoutParams(-1, -1)
         }
@@ -167,6 +168,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(5), 0, 0)
         })
+        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
         overlay.addView(welcome, LinearLayout.LayoutParams(-1, dp(68)))
 
         val grid = LinearLayout(this).apply {
@@ -175,10 +177,10 @@ class MainActivity : Activity() {
         }
 
         val rowOne = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        rowOne.addView(makeMenuButton("⌂", "ورود به وب‌سایت", "دسترسی به آذین گرافیک", true) {
-            openPage(homeUrl)
+        rowOne.addView(makeMenuButton("✦", "سفارش تبلیغ", "ثبت و پیگیری سفارش تبلیغات", true) {
+            openPage("https://azingraphic.com/?s=" + Uri.encode("تبلیغات"))
         }, tileParams(true))
-        rowOne.addView(makeMenuButton("🎮", "بازی‌های تعاملی", "بازی و سرگرمی", false) {
+        rowOne.addView(makeMenuButton("🎮", "دریافت بازی", "مشاهده و دریافت بازی‌ها", false) {
             openPage("https://azingraphic.com/azin-graphic-interactive-games-showcase/")
         }, tileParams(false))
         grid.addView(rowOne)
@@ -192,8 +194,8 @@ class MainActivity : Activity() {
         }, tileParams(false))
         grid.addView(rowTwo)
 
-        overlay.addView(grid, LinearLayout.LayoutParams(-1, dp(176)))
-        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 0.04f))
+        overlay.addView(grid, LinearLayout.LayoutParams(-1, dp(204)))
+        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
 
         val footer = TextView(this).apply {
             text = "CREATE  •  PLAY  •  INSPIRE"
@@ -273,7 +275,7 @@ class MainActivity : Activity() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(8), dp(12), dp(8), dp(12))
+            setPadding(dp(8), dp(7), dp(8), dp(7))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 if (primary) intArrayOf(Color.argb(225, 22, 43, 91), Color.argb(215, 8, 25, 64))
@@ -289,7 +291,7 @@ class MainActivity : Activity() {
         }
         box.addView(TextView(this).apply {
             text = icon
-            textSize = 25f
+            textSize = 23f
             setTextColor(if (primary) Color.rgb(255, 194, 66) else Color.rgb(112, 218, 255))
             gravity = Gravity.CENTER
             typeface = Typeface.DEFAULT_BOLD
@@ -304,7 +306,7 @@ class MainActivity : Activity() {
         })
         box.addView(TextView(this).apply {
             text = caption
-            textSize = 9f
+            textSize = 8f
             setTextColor(Color.rgb(205, 218, 247))
             gravity = Gravity.CENTER
             setPadding(0, dp(4), 0, 0)
@@ -313,7 +315,7 @@ class MainActivity : Activity() {
     }
 
     private fun tileParams(first: Boolean): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(0, dp(82), 1f).apply {
+        LinearLayout.LayoutParams(0, dp(96), 1f).apply {
             if (first) rightMargin = dp(7) else leftMargin = dp(7)
             bottomMargin = dp(6)
         }
