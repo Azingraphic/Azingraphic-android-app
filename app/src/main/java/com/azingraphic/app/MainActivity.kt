@@ -146,12 +146,16 @@ class MainActivity : Activity() {
             layoutParams = FrameLayout.LayoutParams(-1, -1)
         }
 
-        // Keep the shortcut cards in the lower half, clear of the artwork's central lettering.
-        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 1.8f))
+        // Reserve space below the shortcuts so the whole button group sits higher,
+        // clear of the artwork lettering and away from the bottom navigation.
+        overlay.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
 
         val grid = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(4), 0, dp(4))
+            // No internal vertical padding: prevent the last row's bottom border being clipped.
+            setPadding(0, 0, 0, 0)
+            clipChildren = false
+            clipToPadding = false
         }
 
         val rowOne = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -159,7 +163,7 @@ class MainActivity : Activity() {
             openPage("https://azingraphic.com/?s=" + Uri.encode("تبلیغات"))
         }, tileParams(true))
         rowOne.addView(makeMenuButton("🎮", "دریافت بازی", "مشاهده و دریافت بازی‌ها", false) {
-            openPage("https://azingraphic.com/azin-graphic-interactive-games-showcase/")
+            openPage("https://azingraphic.com/?s=" + Uri.encode("دانلود بازی"))
         }, tileParams(false))
         grid.addView(rowOne)
 
@@ -172,7 +176,17 @@ class MainActivity : Activity() {
         }, tileParams(false))
         grid.addView(rowTwo)
 
-        overlay.addView(grid, LinearLayout.LayoutParams(-1, dp(184)))
+        // Dedicated fifth shortcut for the games showcase.
+        val rowThree = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        rowThree.addView(makeMenuButton("★", "معرفی بازی‌ها", "آشنایی با بازی‌های آذین گرافیک", true) {
+            openPage("https://azingraphic.com/azin-graphic-interactive-games-showcase/")
+        }, LinearLayout.LayoutParams(-1, dp(78)).apply {
+            topMargin = dp(1)
+        })
+        grid.addView(rowThree)
+
+        // 86 + 6 margin per first two rows, plus the 78dp final row.
+        overlay.addView(grid, LinearLayout.LayoutParams(-1, dp(264)))
 
         overlay.addView(TextView(this).apply {
             text = "آذیــن گرافیــک"
@@ -195,6 +209,8 @@ class MainActivity : Activity() {
         }
         overlay.addView(footer)
 
+        // Lift the button group and leave a clear gap before the bottom navigation.
+        overlay.addView(View(this), LinearLayout.LayoutParams(-1, dp(34)))
         overlay.addView(makeBottomNav(), LinearLayout.LayoutParams(-1, dp(66)))
 
         root.addView(overlay)
